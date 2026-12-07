@@ -1,0 +1,19 @@
+<!-- views/index.ejs -->
+<h1 class="mb-3">Catálogo inicial</h1>
+<% if (!produtos || produtos.length === 0) { %>
+  <p>Sem produtos disponíveis.</p>
+<% } else { %>
+  <div class="row g-3">
+    <% produtos.forEach((item) => { %>
+      <div class="col-md-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h5 class="card-title"><%= item.nome %></h5>
+            <p class="card-text"><%= item.descricao %></p>
+            <p class="fw-bold"><%= Number(item.preco).toFixed(2) %> €</p>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% } %>

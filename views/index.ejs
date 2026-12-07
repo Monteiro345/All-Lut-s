@@ -1,5 +1,28 @@
 <!-- views/index.ejs -->
 <h1 class="mb-3">Catálogo inicial</h1>
+
+<form action="/" method="GET" class="row g-2 mb-4">
+  <div class="col-md-6">
+    <input
+      type="text"
+      name="q"
+      class="form-control"
+      placeholder="Pesquisar LUT ou pack por nome..."
+      value="<%= typeof pesquisa !== 'undefined' ? pesquisa : '' %>"
+    >
+  </div>
+  <div class="col-md-4">
+    <select name="tipo" class="form-select">
+      <option value="" <%= (typeof tipo === 'undefined' || tipo === '') ? 'selected' : '' %>>Todos</option>
+      <option value="lut" <%= (typeof tipo !== 'undefined' && tipo === 'lut') ? 'selected' : '' %>>LUTs</option>
+      <option value="pack" <%= (typeof tipo !== 'undefined' && tipo === 'pack') ? 'selected' : '' %>>Packs</option>
+    </select>
+  </div>
+  <div class="col-md-2 d-grid">
+    <button type="submit" class="btn btn-dark">Filtrar</button>
+  </div>
+</form>
+
 <% if (!luts || luts.length === 0) { %>
   <p>Sem LUTs disponíveis.</p>
 <% } else { %>

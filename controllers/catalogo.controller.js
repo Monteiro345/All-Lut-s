@@ -34,7 +34,9 @@ async function mostrarDetalhe(req, res, next) {
 
     res.render('detalhe', {
       title: `${lut.nome} | All Lut's`,
-      lut
+      lut,
+      produto: lut,
+      detalheLut: lut
     });
   } catch (err) {
     next(err);

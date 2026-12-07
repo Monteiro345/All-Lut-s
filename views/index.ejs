@@ -1,16 +1,19 @@
 <!-- views/index.ejs -->
 <h1 class="mb-3">Catálogo inicial</h1>
-<% if (!produtos || produtos.length === 0) { %>
-  <p>Sem produtos disponíveis.</p>
+<% if (!luts || luts.length === 0) { %>
+  <p>Sem LUTs disponíveis.</p>
 <% } else { %>
   <div class="row g-3">
-    <% produtos.forEach((item) => { %>
+    <% luts.forEach((item) => { %>
       <div class="col-md-4">
         <div class="card h-100">
-          <div class="card-body">
-            <h5 class="card-title"><%= item.nome %></h5>
+          <div class="card-body d-flex flex-column">
+            <h5 class="card-title">
+              <a href="/lut/<%= item.id %>" class="text-decoration-none"><%= item.nome %></a>
+            </h5>
             <p class="card-text"><%= item.descricao %></p>
-            <p class="fw-bold"><%= Number(item.preco).toFixed(2) %> €</p>
+            <p class="fw-bold mt-auto"><%= Number(item.preco).toFixed(2) %> €</p>
+            <a href="/lut/<%= item.id %>" class="btn btn-primary btn-sm mt-2">Ver detalhe</a>
           </div>
         </div>
       </div>

@@ -1,0 +1,21 @@
+<a href="/" class="btn btn-secondary btn-sm mb-3">Voltar ao catálogo</a>
+
+<div class="card">
+  <div class="card-body">
+    <h1 class="h3"><%= produto.nome %></h1>
+    <p class="text-muted">Tipo: <%= produto.tipo %></p>
+    <p><%= produto.descricao %></p>
+    <p class="fw-bold fs-5"><%= Number(produto.preco).toFixed(2) %> €</p>
+
+    <% if (detalheLut) { %>
+      <hr>
+      <h2 class="h5">Especificações da LUT</h2>
+      <ul>
+        <li><strong>Categoria:</strong> <%= detalheLut.categoria_nome %></li>
+        <li><strong>Formato:</strong> <%= detalheLut.formato %></li>
+        <li><strong>Espaço de cor:</strong> <%= detalheLut.espaco_cor %></li>
+        <li><strong>Perfil de entrada:</strong> <%= detalheLut.perfil_entrada %></li>
+      </ul>
+    <% } %>
+  </div>
+</div>

@@ -3,6 +3,8 @@ const path = require('path');
 const express = require('express');
 const expressLayouts = require('express-ejs-layouts');
 const pool = require('./models/db');
+const { carregarUtilizadorAtual } = require('./middleware/auth.middleware');
+const clienteRoutes = require('./routes/cliente.routes');
 const errorMiddleware = require('./middleware/error.middleware');
 
 require('dotenv').config();

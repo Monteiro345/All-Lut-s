@@ -1,0 +1,82 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="mb-0">Área do Cliente</h1>
+    <small class="text-muted">Olá, <%= utilizadorAtual.nome %> (<%= utilizadorAtual.papel %>)</small>
+  </div>
+  <form action="/logout" method="POST">
+    <button type="submit" class="btn btn-outline-secondary btn-sm">Sair</button>
+  </form>
+</div>
+
+<% if (erro) { %>
+  <div class="alert alert-danger"><%= erro %></div>
+<% } %>
+<% if (sucesso) { %>
+  <div class="alert alert-success"><%= sucesso %></div>
+<% } %>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5 mb-3">Simular compra de LUT</h2>
+        <form action="/cliente/comprar" method="POST" class="row g-2">
+          <div class="col-md-8">
+            <select name="lut_id" class="form-select" required>
+              <% lutsDisponiveis.forEach((l) => { %>
+                <option value="<%= l.id %>"><%= l.nome %> (<%= Number(l.preco).toFixed(2) %> €)</option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <input type="number" name="quantidade" class="form-control" min="1" value="1" required>
+          </div>
+          <div class="col-12 mt-2">
+            <button type="submit" class="btn btn-primary btn-sm">Confirmar encomenda</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mt-4">
+      <div class="card-body">
+        <h2 class="h5 mb-3">Editar perfil</h2>
+        <form action="/cliente/perfil" method="POST" class="row g-2">
+          <div class="col-12">
+            <label class="form-label">Nome</label>
+            <input type="text" name="nome" class="form-control" required value="<%= utilizadorAtual.nome %>">
+          </div>
+          <div class="col-12">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" required value="<%= utilizadorAtual.email %>">
+          </div>
+          <div class="col-12 mt-2">
+            <button type="submit" class="btn btn-outline-primary btn-sm">Guardar perfil</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5 mb-3">As minhas encomendas</h2>
+        <% if (!encomendas || encomendas.length === 0) { %>
+          <p class="text-muted mb-0">Ainda não tens encomendas registadas.</p>
+        <% } else { %>
+          <ul class="list-group">
+            <% encomendas.forEach((enc) => { %>
+              <li class="list-group-item">
+                <div class="fw-bold">Encomenda #<%= enc.id %> — <%= Number(enc.total).toFixed(2) %> € (<%= enc.estado %>)</div>
+                <div class="small text-muted">
+                  Item: <%= enc.lut_nome || enc.pack_nome || 'Item' %> · Qtd: <%= enc.quantidade || 1 %> · Preço unit.: <%= enc.preco_unitario ? Number(enc.preco_unitario).toFixed(2) + ' €' : '-' %>
+                </div>
+              </li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>

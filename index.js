@@ -1,4 +1,5 @@
 // index.js
+require('dotenv').config();
 const path = require('path');
 const express = require('express');
 const expressLayouts = require('express-ejs-layouts');
@@ -6,6 +7,8 @@ const pool = require('./models/db');
 const { carregarUtilizadorAtual } = require('./middleware/auth.middleware');
 const clienteRoutes = require('./routes/cliente.routes');
 const errorMiddleware = require('./middleware/error.middleware');
+const catalogoRoutes = require('./routes/catalogo.routes');
+
 
 require('dotenv').config();
 
@@ -22,15 +25,17 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/bootstrap', express.static(path.join(__dirname, 'node_modules/bootstrap/dist')));
 
+app.use('/', catalogoRoutes);
+
 app.get('/', async (req, res, next) => {
   try {
     const result = await pool.query(
-      'SELECT id, nome, descricao, preco, tipo FROM produto WHERE ativo = $1 ORDER BY id',
+      'SELECT id, nome, descricao, preco, espaco_cor, perfil_entrada FROM lut WHERE ativo = $1 ORDER BY id',
       [true]
     );
     res.render('index', {
       title: "All Lut's",
-      produtos: result.rows
+      luts: result.rows
     });
   } catch (err) {
     next(err);

@@ -3,6 +3,12 @@ const utilizadorModel = require('../models/utilizador.model');
 const encomendaModel = require('../models/encomenda.model');
 const lutModel = require('../models/lut.model');
 
+const COOKIE_OPCOES = {
+  httpOnly: true,
+  sameSite: 'lax',
+  path: '/'
+};
+
 async function mostrarLogin(req, res) {
   res.render('cliente/login', {
     title: "Login | All Lut's",
@@ -38,7 +44,7 @@ async function processarLogin(req, res, next) {
       });
     }
 
-    res.cookie('all_luts_user', String(user.id), { httpOnly: true });
+    res.cookie('all_luts_user', String(user.id), COOKIE_OPCOES);
     res.redirect('/cliente');
   } catch (err) {
     next(err);
@@ -84,7 +90,7 @@ async function processarRegisto(req, res, next) {
       papel: 'cliente'
     });
 
-    res.cookie('all_luts_user', String(novoUser.id), { httpOnly: true });
+    res.cookie('all_luts_user', String(novoUser.id), COOKIE_OPCOES);
     res.redirect('/cliente');
   } catch (err) {
     next(err);
@@ -92,8 +98,8 @@ async function processarRegisto(req, res, next) {
 }
 
 function logout(req, res) {
-  res.clearCookie('all_luts_user');
-  res.redirect('/login');
+  res.clearCookie('all_luts_user', { path: '/' });
+  res.redirect('/cliente/login');
 }
 
 async function dashboardCliente(req, res, next) {
@@ -106,7 +112,7 @@ async function dashboardCliente(req, res, next) {
       encomendas,
       lutsDisponiveis,
       erro: null,
-      sucesso: null
+      sucesso: req.query.sucesso === 'encomenda_concluida' ? 'Encomenda concluída com sucesso.' : null
     });
   } catch (err) {
     next(err);

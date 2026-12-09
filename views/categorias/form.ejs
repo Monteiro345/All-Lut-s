@@ -1,0 +1,99 @@
+<section class="container my-4" style="max-width: 650px;">
+  <h1><%= lut && lut.id ? 'Editar LUT' : 'Nova LUT' %></h1>
+
+  <% if (erro) { %>
+    <div class="alert alert-danger"><%= erro %></div>
+  <% } %>
+
+  <form action="<%= lut && lut.id ? '/luts/' + lut.id + '/editar' : '/luts/nova' %>" method="POST">
+    <div class="mb-3">
+      <label for="nome" class="form-label">Nome *</label>
+      <input
+        type="text"
+        id="nome"
+        name="nome"
+        class="form-control"
+        required
+        minlength="2"
+        value="<%= lut && lut.nome ? lut.nome : '' %>"
+      >
+    </div>
+
+    <div class="mb-3">
+      <label for="categoria_id" class="form-label">Categoria *</label>
+      <select id="categoria_id" name="categoria_id" class="form-select" required>
+        <option value="">Seleciona uma categoria...</option>
+        <% categorias.forEach(function(cat) { %>
+          <option
+            value="<%= cat.id %>"
+            <%= lut && Number(lut.categoria_id) === Number(cat.id) ? 'selected' : '' %>
+          >
+            <%= cat.nome %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label for="preco" class="form-label">Preço (€) *</label>
+      <input
+        type="number"
+        step="0.01"
+        min="0"
+        id="preco"
+        name="preco"
+        class="form-control"
+        required
+        value="<%= lut && lut.preco !== undefined && lut.preco !== null ? lut.preco : '' %>"
+      >
+    </div>
+
+    <div class="mb-3">
+      <label for="espaco_cor" class="form-label">Espaço de Cor</label>
+      <input
+        type="text"
+        id="espaco_cor"
+        name="espaco_cor"
+        class="form-control"
+        value="<%= lut && lut.espaco_cor ? lut.espaco_cor : '' %>"
+      >
+    </div>
+
+    <div class="mb-3">
+      <label for="perfil_entrada" class="form-label">Perfil de Entrada</label>
+      <input
+        type="text"
+        id="perfil_entrada"
+        name="perfil_entrada"
+        class="form-control"
+        value="<%= lut && lut.perfil_entrada ? lut.perfil_entrada : '' %>"
+      >
+    </div>
+
+    <div class="mb-3">
+      <label for="descricao" class="form-label">Descrição</label>
+      <textarea
+        id="descricao"
+        name="descricao"
+        class="form-control"
+        rows="3"
+      ><%= lut && lut.descricao ? lut.descricao : '' %></textarea>
+    </div>
+
+    <div class="form-check mb-3">
+      <input
+        class="form-check-input"
+        type="checkbox"
+        id="ativo"
+        name="ativo"
+        <%= lut && lut.ativo ? 'checked' : '' %>
+      >
+      <label class="form-check-label" for="ativo">
+        LUT ativa no catálogo
+      </label>
+    </div>
+
+    <button type="submit" class="btn btn-success">Guardar</button>
+    <a href="/luts" class="btn btn-secondary">Cancelar</a>
+  </form>
+</section>

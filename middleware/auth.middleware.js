@@ -29,13 +29,32 @@ async function carregarUtilizadorAtual(req, res, next) {
 }
 
 function exigirLogin(req, res, next) {
-  if (!req.utilizador) {
-    return res.redirect('/login');
+  if (!req.utilizador && !res.locals.utilizadorAtual) {
+    return res.redirect('/cliente/login');
   }
+  if (!req.utilizador && res.locals.utilizadorAtual) {
+    req.utilizador = res.locals.utilizadorAtual;
+  }
+  next();
+}
+
+function exigirGestor(req, res, next) {
+  const user = req.utilizador || res.locals.utilizadorAtual;
+  if (!user) {
+    return res.redirect('/cliente/login');
+  }
+
+  const papel = String(user.papel || user.role || '').trim().toLowerCase();
+  if (papel !== 'admin' && papel !== 'gestor') {
+    return res.status(403).send('Acesso reservado a administradores/gestores.');
+  }
+
+  req.utilizador = user;
   next();
 }
 
 module.exports = {
   carregarUtilizadorAtual,
-  exigirLogin
+  exigirLogin,
+  exigirGestor
 };

@@ -18,26 +18,20 @@ async function mostrarLogin(req, res) {
 
 async function processarLogin(req, res, next) {
   try {
-    const email = (req.body.email || '').trim().toLowerCase();
-    const password = req.body.password || '';
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const password = String(req.body.password || '');
 
     if (!email || !password) {
       return res.status(400).render('cliente/login', {
         title: "Login | All Lut's",
-        erro: 'Preenche o email e a palavra-passe.'
+        erro: 'Preencha o email e a palavra-passe.'
       });
     }
 
     const user = await utilizadorModel.buscarPorEmail(email);
-    if (!user) {
-      return res.status(401).render('cliente/login', {
-        title: "Login | All Lut's",
-        erro: 'Credenciais inválidas.'
-      });
-    }
+    const passwordGuardada = user ? String(user.password_hash || user.password || '') : '';
 
-    const ok = await bcrypt.compare(password, user.password_hash);
-    if (!ok) {
+    if (!user || password !== passwordGuardada) {
       return res.status(401).render('cliente/login', {
         title: "Login | All Lut's",
         erro: 'Credenciais inválidas.'

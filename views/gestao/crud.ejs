@@ -1,0 +1,379 @@
+<div class="mb-4">
+  <h1 class="h3 mb-1">Gestão de catálogo</h1>
+  <p class="text-muted mb-2">Cria e edita as LUTs e packs da loja.</p>
+  <button type="button" class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#modalCategorias">Gerir categorias</button>
+</div>
+
+<% if (erro && !abrirCategorias) { %>
+  <div class="alert alert-danger"><%= erro %></div>
+<% } %>
+
+<% if (sucesso && !abrirCategorias) { %>
+  <div class="alert alert-success"><%= sucesso %></div>
+<% } %>
+
+<div class="row g-4 mb-5">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body p-4">
+        <h2 class="h5 mb-3">
+          <%= lutEditar ? 'Editar LUT #' + lutEditar.id : 'Nova LUT' %>
+        </h2>
+        <form
+          action="<%= lutEditar ? '/gestao/luts/' + lutEditar.id + '/atualizar' : '/gestao/luts' %>"
+          method="POST"
+        >
+          <div class="mb-3">
+            <label class="form-label">Nome</label>
+            <input
+              type="text"
+              name="nome" minlength="2" maxlength="140"
+              class="form-control"
+              value="<%= lutEditar ? lutEditar.nome : '' %>"
+              required
+            >
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Categoria</label>
+              <select name="categoria_id" class="form-select" required>
+                <% categorias.forEach(function(cat) { %>
+                  <option
+                    value="<%= cat.id %>"
+                    <%= lutEditar && Number(lutEditar.categoria_id) === Number(cat.id) ? 'selected' : '' %>
+                  >
+                    <%= cat.nome %>
+                  </option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Preço (€)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                name="preco" max="999999.99"
+                class="form-control"
+                value="<%= lutEditar ? Number(lutEditar.preco).toFixed(2) : '14.99' %>"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Espaço de cor</label>
+              <input
+                type="text"
+                name="espaco_cor" maxlength="50"
+                class="form-control"
+                value="<%= lutEditar ? lutEditar.espaco_cor : 'Rec.709' %>"
+                required
+              >
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Perfil de entrada</label>
+              <input
+                type="text"
+                name="perfil_entrada" maxlength="60"
+                class="form-control"
+                value="<%= lutEditar ? lutEditar.perfil_entrada : 'Log / Flat' %>"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Descrição</label>
+            <textarea name="descricao" maxlength="2000" class="form-control" rows="2"><%= lutEditar ? (lutEditar.descricao || '') : '' %></textarea>
+          </div>
+
+          <fieldset class="mb-3">
+            <legend class="form-label">Software compatível</legend>
+            <% software.forEach(function(item) { %>
+              <label class="form-check"><input class="form-check-input" type="checkbox" name="software_ids" value="<%= item.id %>" <%= softwareSelecionado.includes(item.id) ? 'checked' : '' %>> <%= item.nome %></label>
+            <% }) %>
+          </fieldset>
+          <div class="mb-3">
+            <label class="form-label" for="lutAtivo">Estado</label>
+            <select id="lutAtivo" name="ativo" class="form-select">
+              <option value="true" <%= !lutEditar || lutEditar.ativo ? 'selected' : '' %>>Ativo</option>
+              <option value="false" <%= lutEditar && !lutEditar.ativo ? 'selected' : '' %>>Inativo</option>
+            </select>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <%= lutEditar ? 'Guardar alteração' : 'Criar LUT' %>
+            </button>
+            <% if (lutEditar) { %>
+              <a href="/gestao" class="btn btn-outline-secondary">Cancelar edição</a>
+            <% } %>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-body p-4">
+        <h2 class="h5 mb-3">
+          <%= packEditar ? 'Editar Pack #' + packEditar.id : 'Novo Pack' %>
+        </h2>
+        <form
+          action="<%= packEditar ? '/gestao/packs/' + packEditar.id + '/atualizar' : '/gestao/packs' %>"
+          method="POST"
+        >
+          <div class="mb-3">
+            <label class="form-label">Nome</label>
+            <input
+              type="text"
+              name="nome" minlength="2" maxlength="140"
+              class="form-control"
+              value="<%= packEditar ? packEditar.nome : '' %>"
+              required
+            >
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Preço original (€)</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                name="preco" max="999999.99"
+                class="form-control"
+                value="<%= packEditar ? Number(packEditar.preco).toFixed(2) : '24.99' %>"
+                required
+              >
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Desconto (%)</label>
+              <input
+                type="number"
+                min="0"
+                max="90"
+                name="desconto_percentagem"
+                class="form-control"
+                value="<%= packEditar ? packEditar.desconto_percentagem : 0 %>"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Descrição</label>
+            <textarea name="descricao" maxlength="2000" class="form-control" rows="2"><%= packEditar ? (packEditar.descricao || '') : '' %></textarea>
+          </div>
+
+          <fieldset class="mb-3">
+            <legend class="form-label">LUTs incluídas (mínimo uma)</legend>
+            <select name="lut_ids" class="form-select" multiple required size="4" aria-label="LUTs incluídas">
+              <% luts.forEach(function(item) { %>
+                <option value="<%= item.id %>" <%= lutsSelecionadas.includes(item.id) ? 'selected' : '' %>><%= item.nome %><%= item.ativo ? '' : ' (inativa)' %></option>
+              <% }) %>
+            </select>
+            <small class="text-muted">Usa Ctrl ou Command para selecionar várias.</small>
+          </fieldset>
+          <div class="mb-3">
+            <label class="form-label" for="packAtivo">Estado</label>
+            <select id="packAtivo" name="ativo" class="form-select">
+              <option value="true" <%= !packEditar || packEditar.ativo ? 'selected' : '' %>>Ativo</option>
+              <option value="false" <%= packEditar && !packEditar.ativo ? 'selected' : '' %>>Inativo</option>
+            </select>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">
+              <%= packEditar ? 'Guardar alteração' : 'Criar Pack' %>
+            </button>
+            <% if (packEditar) { %>
+              <a href="/gestao" class="btn btn-outline-secondary">Cancelar edição</a>
+            <% } %>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body p-4">
+    <h2 class="h5 mb-3">LUTs registadas</h2>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Nome</th>
+            <th>Categoria</th>
+            <th>Preço</th>
+            <th>Estado</th>
+            <th class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% luts.forEach(function(item) { %>
+            <tr>
+              <td><%= item.id %></td>
+              <td class="fw-medium"><%= item.nome %></td>
+              <td><%= item.categoria_nome || '-' %></td>
+              <td><%= Number(item.preco).toFixed(2) %> €</td>
+              <td>
+                <span class="badge <%= item.ativo ? 'bg-success' : 'bg-secondary' %>">
+                  <%= item.ativo ? 'Ativa' : 'Inativa' %>
+                </span>
+              </td>
+              <td class="text-end">
+                <a href="/gestao?editarLut=<%= item.id %>" class="btn btn-outline-primary btn-sm">Editar</a>
+                <form action="/gestao/luts/<%= item.id %>/apagar" method="POST" class="d-inline">
+                  <button type="submit" class="btn btn-outline-danger btn-sm">Apagar</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-4">
+    <h2 class="h5 mb-3">Packs registados</h2>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Nome</th>
+            <th>Desconto</th>
+            <th>Preço original</th>
+            <th>Preço final</th>
+            <th>Estado</th>
+            <th class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% packs.forEach(function(item) { %>
+            <tr>
+              <td><%= item.id %></td>
+              <td class="fw-medium"><%= item.nome %></td>
+              <td><%= item.desconto_percentagem %>%</td>
+              <td><%= Number(item.preco).toFixed(2) %> €</td>
+              <td class="fw-bold"><%= Number(item.preco_final).toFixed(2) %> €</td>
+              <td>
+                <span class="badge <%= item.ativo ? 'bg-success' : 'bg-secondary' %>">
+                  <%= item.ativo ? 'Ativo' : 'Inativo' %>
+                </span>
+              </td>
+              <td class="text-end">
+                <a href="/gestao?editarPack=<%= item.id %>" class="btn btn-outline-primary btn-sm">Editar</a>
+                <form action="/gestao/packs/<%= item.id %>/apagar" method="POST" class="d-inline">
+                  <button type="submit" class="btn btn-outline-danger btn-sm">Apagar</button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="modalCategorias" tabindex="-1" aria-labelledby="modalCategoriasTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modalCategoriasTitulo">Categorias</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <% if (abrirCategorias && erro) { %><div class="alert alert-danger"><%= erro %></div><% } %>
+        <% if (abrirCategorias && sucesso) { %><div class="alert alert-success"><%= sucesso %></div><% } %>
+
+        <form id="formCategoria" action="/categorias/nova" method="POST" class="mb-4">
+          <h3 class="h6" id="formCategoriaTitulo">Nova categoria</h3>
+          <div class="mb-3">
+            <label for="catNome" class="form-label">Nome</label>
+            <input id="catNome" name="nome" class="form-control" required minlength="2" maxlength="80">
+          </div>
+          <div class="mb-3">
+            <label for="catDescricao" class="form-label">Descrição</label>
+            <textarea id="catDescricao" name="descricao" class="form-control" rows="2" maxlength="2000"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" id="catGuardar">Criar categoria</button>
+          <button type="button" class="btn btn-outline-secondary d-none" id="catCancelar">Cancelar edição</button>
+        </form>
+
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th>Nome</th><th>Descrição</th><th class="text-end">Ações</th></tr></thead>
+            <tbody>
+              <% categorias.forEach(function(cat) { %>
+                <tr>
+                  <td class="fw-medium"><%= cat.nome %></td>
+                  <td><%= cat.descricao || '-' %></td>
+                  <td class="text-end text-nowrap">
+                    <button type="button" class="btn btn-outline-primary btn-sm btn-editar-categoria"
+                      data-id="<%= cat.id %>" data-nome="<%= cat.nome %>" data-descricao="<%= cat.descricao || '' %>">Editar</button>
+                    <form action="/categorias/<%= cat.id %>/apagar" method="POST" class="d-inline"
+                      onsubmit="return confirm('Apagar esta categoria?');">
+                      <button type="submit" class="btn btn-outline-danger btn-sm">Apagar</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // O bootstrap.bundle.js carrega com "defer", por isso esperamos pelo DOMContentLoaded.
+  document.addEventListener('DOMContentLoaded', function () {
+    var modalEl = document.getElementById('modalCategorias');
+    var form = document.getElementById('formCategoria');
+    var titulo = document.getElementById('formCategoriaTitulo');
+    var nome = document.getElementById('catNome');
+    var descricao = document.getElementById('catDescricao');
+    var guardar = document.getElementById('catGuardar');
+    var cancelar = document.getElementById('catCancelar');
+
+    function modoCriar() {
+      form.action = '/categorias/nova';
+      form.reset();
+      titulo.textContent = 'Nova categoria';
+      guardar.textContent = 'Criar categoria';
+      cancelar.classList.add('d-none');
+    }
+
+    document.querySelectorAll('.btn-editar-categoria').forEach(function (botao) {
+      botao.addEventListener('click', function () {
+        form.action = '/categorias/' + botao.dataset.id + '/editar';
+        nome.value = botao.dataset.nome;
+        descricao.value = botao.dataset.descricao;
+        titulo.textContent = 'Editar categoria';
+        guardar.textContent = 'Guardar alterações';
+        cancelar.classList.remove('d-none');
+        nome.focus();
+      });
+    });
+
+    cancelar.addEventListener('click', modoCriar);
+    modalEl.addEventListener('hidden.bs.modal', modoCriar);
+
+    <% if (abrirCategorias) { %>
+    bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    <% } %>
+  });
+</script>

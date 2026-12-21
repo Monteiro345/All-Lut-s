@@ -1,0 +1,13 @@
+<% let cor = 'warm'; %>
+<% if (item.tipo === 'pack') { cor = 'pack'; } %>
+<% if (item.categoria_id === 2) { cor = 'teal'; } %>
+<% if (item.categoria_id === 3) { cor = 'vintage'; } %>
+<div class="preview <%= cor %>">
+  <% if (item.imagem_preview) { %>
+    <img src="<%= item.imagem_preview %>" alt="Pré-visualização de <%= item.nome %>" onerror="this.style.display='none'" onload="this.nextElementSibling.style.display='none'">
+  <% } %>
+  <div class="preview-text">
+    <span class="small">PALETA ILUSTRATIVA</span>
+    <span class="preview-name"><%= item.tipo === 'pack' ? 'Collection' : 'Color study' %></span>
+  </div>
+</div>

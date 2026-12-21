@@ -1,0 +1,112 @@
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <h1 class="h3 mb-0">Área do Cliente</h1>
+  <a href="/" class="btn btn-outline-secondary btn-sm">Voltar ao catálogo</a>
+</div>
+
+<% if (typeof erro !== 'undefined' && erro) { %>
+  <div class="alert alert-danger"><%= erro %></div>
+<% } %>
+
+<% if (typeof sucesso !== 'undefined' && sucesso) { %>
+  <div class="alert alert-success"><%= sucesso %></div>
+<% } %>
+
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5 mb-3">Os meus dados</h2>
+        <form action="/cliente/perfil" method="POST">
+          <div class="mb-3">
+            <label for="nome" class="form-label">Nome</label>
+            <input
+              type="text"
+              id="nome"
+              name="nome" minlength="2" maxlength="120"
+              class="form-control"
+              value="<%= utilizadorAtual ? utilizadorAtual.nome : '' %>"
+              required
+            >
+          </div>
+          <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email" maxlength="160"
+              class="form-control"
+              value="<%= utilizadorAtual ? utilizadorAtual.email : '' %>"
+              required
+            >
+          </div>
+          <button type="submit" class="btn btn-primary">Guardar alterações</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h5 mb-3">As minhas encomendas</h2>
+
+        <% if (!encomendas || encomendas.length === 0) { %>
+          <p class="text-muted mb-0">Ainda não tens encomendas registadas.</p>
+        <% } else { %>
+          <div class="table-responsive">
+            <table class="table table-striped align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>LUT / Pack</th>
+                  <th>Estado</th>
+                  <th>Qtd</th>
+                  <th>Total</th>
+                  <th class="text-end">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% encomendas.forEach(function(encomenda) { %>
+                  <tr>
+                    <td><%= encomenda.id %></td>
+                    <td><%= encomenda.itens_resumo || 'LUT / Pack' %></td>
+                    <td><%= encomenda.estado %></td>
+                    <td><%= encomenda.total_itens || 1 %></td>
+                    <td><%= Number(encomenda.total || 0).toFixed(2) %> €</td>
+                    <td class="text-end">
+                      <% if (encomenda.estado !== 'cancelada') { %>
+                        <form action="/encomendas/<%= encomenda.id %>/remover" method="POST" class="d-inline">
+                          <button type="submit" class="btn btn-outline-danger btn-sm">Remover</button>
+                        </form>
+                      <% } else { %>
+                        <span class="text-muted small">Cancelada</span>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<% if (typeof lutsDisponiveis !== 'undefined' && lutsDisponiveis && lutsDisponiveis.length > 0) { %>
+  <div class="card mt-4">
+    <div class="card-body">
+      <h2 class="h5 mb-3">LUTs disponíveis</h2>
+      <div class="row g-2">
+        <% lutsDisponiveis.forEach(function(lutItem) { %>
+          <div class="col-md-4">
+            <div class="border rounded p-2 d-flex justify-content-between align-items-center">
+              <a href="/lut/<%= lutItem.id %>" class="text-decoration-none"><%= lutItem.nome %></a>
+              <span class="badge bg-secondary"><%= Number(lutItem.preco || 0).toFixed(2) %> €</span>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+<% } %>

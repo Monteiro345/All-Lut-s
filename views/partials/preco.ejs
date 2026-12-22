@@ -1,0 +1,9 @@
+<%# Mostra o preço de um produto. Se for um pack com desconto, mostra o original riscado e o preço final. %>
+<% const original = Number(item.preco || 0); const desconto = Number(item.desconto_percentagem || 0); %>
+<% if (desconto > 0) { %>
+  <span class="badge bg-success me-1">-<%= desconto %>%</span>
+  <s class="text-muted small"><%= original.toFixed(2) %> €</s>
+  <strong class="preco"><%= Number(item.preco_final).toFixed(2) %> €</strong>
+<% } else { %>
+  <strong class="preco"><%= original.toFixed(2) %> €</strong>
+<% } %>
